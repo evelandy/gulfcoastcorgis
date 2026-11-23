@@ -1,5 +1,7 @@
 import express from 'express';
 import { query } from './db.js';
+import path from 'node:path';
+import multer from 'multer';
 import { ValidationError, fromRow, toRow, collections } from './collections.js';
 import { requireAdmin } from './middleware/requireAdmin.js';
 
@@ -10,6 +12,29 @@ export function createApp() {
 
   // Everything lives under /api.
   const api = express.Router();
+
+  const uploadsDir = path.join(import.meta.dirname, '..', 'uploads');
+
+  const imageTypes = {
+    'image/jpeg': '.jpeg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif'
+  }
+
+  const upload = multer({
+    storage: multer.diskStorage({
+      destination: uploadsDir,
+      filename: (req, file, cb) => cb(null, `${crypto.randomUUID().slice(0, 8)}${imageTypes[file.mimetype]}`)
+    }),
+    limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    fileFilter: (req, file, cb) => {
+      if (!Object.hasOwn(imageTypes, file.mimetype)) {
+        return cb(new ValidationError('Only JPEG, JPG, PNG, WebP, or GIF images are allowed'));
+      }
+      cb(null, true);
+    }
+  });
 
   api.param('collection', (req, res, next, name) => {
     if (!Object.hasOwn(collections, name)) {
@@ -48,6 +73,13 @@ export function createApp() {
     res.json(fromRow(req.params.collection, result.rows[0]));
   });
 
+  api.post('/uploads', requireAdmin, upload.single('image'), (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+    res.status(201).json({ url: `/api/uploads/${req.file.filename}` });
+  });
+
   api.post('/:collection', requireAdmin, async (req, res) => {
     const id = `${collections[req.params.collection].idPrefix}-${crypto.randomUUID().slice(0, 8)}`;
     const row = toRow(req.params.collection, req.body ?? {});
@@ -57,6 +89,8 @@ export function createApp() {
     const result = await query(sql, Object.values(newRow));
     res.status(201).json(fromRow(req.params.collection, result.rows[0]));
   });
+
+  app.use('/api/uploads', express.static(uploadsDir));
 
   app.use('/api', api);
 
@@ -73,6 +107,7 @@ export function createApp() {
       return res.status(400).json({ error: `One of the values is invalid: ${err.constraint}` })
     }
     if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+    if (err instanceof multer.MulterError) return res.status(400).json({ error: err.message });
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Request body is not valid JSON' });
     console.error(err);
     res.status(500).json({ error: 'Something went wrong on the server' });
