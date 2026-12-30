@@ -80,6 +80,19 @@ export function createApp() {
     res.status(201).json({ url: `/api/uploads/${req.file.filename}` });
   });
 
+  // api.post('/inquiries', async (req, res) => {
+  //   const id = `inq-${crypto.randomUUID().slice(0, 8)}`;
+  //   const result = await query(`INSERT INTO inquiries (id, name, email, phone, puppy_id, puppy_name, contact_by, message) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`, [id, req.body.name || null, req.body.email || null, req.body.phone || null, req.body.puppy_id || null, req.body.puppy_name || null, req.body.contact_by || null, req.body.message || null]);
+  //   res.status(201).json(result.rows[0]);
+  //   // const id = `inq-${crypto.randomUUID().slice(0, 8)}`;
+  //   // const row = toRow('inquiries', req.body ?? {});
+  //   // const newRow = { id, ...row };
+  //   // const columns = Object.keys(newRow);
+  //   // const sql = `INSERT INTO inquiries (${columns.join(', ')}) VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`;
+  //   // const result = await query(sql, Object.values(newRow));
+  //   // res.status(201).json(result.rows[0]);
+  // });
+
   api.post('/:collection', requireAdmin, async (req, res) => {
     const id = `${collections[req.params.collection].idPrefix}-${crypto.randomUUID().slice(0, 8)}`;
     const row = toRow(req.params.collection, req.body ?? {});

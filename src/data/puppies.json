@@ -8,7 +8,7 @@
     "color": "Red & white",
     "coat": "Standard",
     "price": 1500,
-    "status": "available",
+    "status": "reserved",
     "personality": "Huge momma's boy, he loves attention and affection and loves being held and to play.",
     "photos": [
       "images/boy-1/boy-1-1.jpeg", "images/boy-1/boy-1-2.jpeg", "images/boy-1/boy-1-3.jpeg",
@@ -44,7 +44,7 @@
     "color": "Black and white with tan markings",
     "coat": "Standard",
     "price": 1500,
-    "status": "available",
+    "status": "reserved",
     "personality": "Very curious, he loves to watch everything and everyone, wether kids, litter mates, cats, or other dogs. He will be a perfect addition to a family with or without pets or children.",
     "photos": [
       "images/boy-2/boy-2-1.jpeg", "images/boy-2/boy-2-2.jpeg", "images/boy-2/boy-2-3.jpeg", 
@@ -97,7 +97,7 @@
     "color": "Red & white",
     "coat": "Standard",
     "price": 1500,
-    "status": "available",
+    "status": "reserved",
     "personality": "She is calm yet playful at the same time. She is the explorer of the litter and will love to explore with her new family.",
     "photos": [
       "images/girl-4/girl-4-1.jpeg", "images/girl-4/girl-4-2.jpeg", "images/girl-4/girl-4-3.jpeg",
